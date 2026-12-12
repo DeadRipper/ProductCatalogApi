@@ -111,7 +111,7 @@ public class ProductServiceTests : IDisposable
 
         await _sut.CreateAsync(request);
 
-        _cacheMock.Verify(c => c.RemoveAsync("ProductCatalog:products:all", It.IsAny<CancellationToken>()), Times.Once);
+        _cacheMock.Verify(c => c.RemoveAsync("products:all", It.IsAny<CancellationToken>()), Times.Once);
     }
 
     // ── Update ──────────────────────────────────────────────────────────────

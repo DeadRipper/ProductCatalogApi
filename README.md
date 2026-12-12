@@ -1,13 +1,15 @@
 # Product Catalog API
 
-A simple REST API built with **ASP.NET Core 8**, **Entity Framework Core**, **SQL Server**, and **Redis** caching. Demonstrates a standard mid-level .NET backend setup.
+[![CI](https://github.com/DeadRipper/ProductCatalogApi/actions/workflows/ci.yml/badge.svg)](https://github.com/DeadRipper/ProductCatalogApi/actions/workflows/ci.yml)
+
+A REST API for a product catalog on **ASP.NET Core 10**, **Entity Framework Core 10**, **SQL Server** and **Redis**. Reads use the cache-aside pattern with explicit invalidation on writes, and the service layer is covered by unit tests that run in CI.
 
 ## Tech Stack
 
 | Technology | Purpose |
 |---|---|
-| ASP.NET Core 8 | Web API framework |
-| Entity Framework Core 8 | ORM + migrations |
+| ASP.NET Core 10 | Web API framework |
+| Entity Framework Core 10 | ORM + migrations |
 | SQL Server | Relational database |
 | Redis | Distributed caching |
 | xUnit + Moq + FluentAssertions | Unit testing |
@@ -52,14 +54,15 @@ Swagger UI is available at `/swagger` when running locally.
 
 ### Prerequisites
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 
 ### Steps
 
 ```bash
-# 1. Start SQL Server + Redis via Docker
-docker-compose up -d
+# 1. Pick a local SA password (not committed anywhere) and start SQL Server + Redis
+export MSSQL_SA_PASSWORD='<your-local-password>'
+docker compose up -d
 
 # 2. Run the API
 cd src/ProductCatalogApi
@@ -87,8 +90,13 @@ dotnet test
 }
 ```
 
-To use the Docker SQL Server, update the connection string:
+To use the Docker SQL Server, keep the password out of `appsettings.json` and set the connection string with user-secrets:
 
+```bash
+cd src/ProductCatalogApi
+dotnet user-secrets init
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" \
+  "Server=localhost,1433;Database=ProductCatalogDb;User Id=sa;Password=$MSSQL_SA_PASSWORD;TrustServerCertificate=True;"
 ```
-Server=localhost,1433;Database=ProductCatalogDb;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=True;
-```
+
+In CI or a container, use the environment variable `ConnectionStrings__DefaultConnection` instead.
